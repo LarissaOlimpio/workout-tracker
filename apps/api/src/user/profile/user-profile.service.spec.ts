@@ -10,6 +10,7 @@ import {
   ProfileEquipment,
   ProfileGoal,
   ProfileLevel,
+  ContentLanguage,
 } from './types/user-profile.enums.js';
 
 describe('UserProfileService', () => {
@@ -28,6 +29,7 @@ describe('UserProfileService', () => {
     findOne: ReturnType<typeof vi.fn>;
     save: ReturnType<typeof vi.fn>;
   };
+  let ingestionService: { ingestForUser: ReturnType<typeof vi.fn> };
 
   const userId = 'a4360fd3-3448-4f4c-a18e-1410c91940bd';
   const user = { id: userId } as User;
@@ -36,6 +38,7 @@ describe('UserProfileService', () => {
       userId,
       goal: ProfileGoal.GainMuscle,
       level: ProfileLevel.Intermediate,
+      contentLanguage: ContentLanguage.PT,
       daysPerWeek: 4,
       equipment: [ProfileEquipment.Dumbbells, ProfileEquipment.Bench],
       weightKg: 72.5,
@@ -75,6 +78,7 @@ describe('UserProfileService', () => {
       findOne: vi.fn().mockResolvedValue(null),
       save: vi.fn(async (measurement) => measurement),
     };
+    ingestionService = { ingestForUser: vi.fn().mockResolvedValue({ requestSent: false }) };
 
     moduleRef = await Test.createTestingModule({
       providers: [
@@ -109,6 +113,7 @@ describe('UserProfileService', () => {
       await expect(service.findForUser(userId)).resolves.toEqual({
         goal: expectedProfile.goal,
         level: expectedProfile.level,
+        contentLanguage: ContentLanguage.PT,
         daysPerWeek: expectedProfile.daysPerWeek,
         equipment: expectedProfile.equipment,
         weightKg: expectedProfile.weightKg,
@@ -146,6 +151,28 @@ describe('UserProfileService', () => {
   });
 
   describe('replaceForUser', () => {
+    it('triggers ingestion when only the content language changes', async () => {
+      const dto = profileDto();
+      Object.defineProperty(service, 'moduleRef', {
+        configurable: true,
+        value: { get: vi.fn().mockReturnValue(ingestionService) },
+      });
+      const existingProfile = profile({
+        goal: dto.goal,
+        level: dto.level,
+        equipment: dto.equipment,
+        contentLanguage: ContentLanguage.PT,
+      });
+      dto.contentLanguage = ContentLanguage.EN;
+      userRepository.findOne.mockResolvedValue(user);
+      profileRepository.findOne.mockResolvedValue(existingProfile);
+      profileRepository.save.mockImplementation(async (entity: UserProfile) => entity);
+
+      await service.replaceForUser(userId, dto);
+
+      expect(ingestionService.ingestForUser).toHaveBeenCalledWith(userId, ContentLanguage.EN);
+    });
+
     it('creates and saves a profile when the user has no existing profile', async () => {
       const dto = profileDto();
       userRepository.findOne.mockResolvedValue(user);
@@ -157,6 +184,7 @@ describe('UserProfileService', () => {
       await expect(service.replaceForUser(userId, dto)).resolves.toEqual({
         goal: dto.goal,
         level: dto.level,
+        contentLanguage: ContentLanguage.PT,
         daysPerWeek: dto.daysPerWeek,
         equipment: dto.equipment,
         weightKg: dto.weightKg,
@@ -181,6 +209,7 @@ describe('UserProfileService', () => {
           user,
           goal: dto.goal,
           level: dto.level,
+          contentLanguage: ContentLanguage.PT,
           daysPerWeek: dto.daysPerWeek,
           equipment: dto.equipment,
           weightKg: dto.weightKg,
@@ -210,6 +239,7 @@ describe('UserProfileService', () => {
       expect(existingProfile).toMatchObject({
         goal: dto.goal,
         level: dto.level,
+        contentLanguage: ContentLanguage.PT,
         daysPerWeek: dto.daysPerWeek,
         equipment: dto.equipment,
         weightKg: dto.weightKg,

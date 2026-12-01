@@ -18,7 +18,10 @@ import {
   ProfileEquipment,
   ProfileGoal,
   ProfileLevel,
+  ContentLanguage,
 } from '../types/user-profile.enums.js';
+
+export const DEFAULT_CONTENT_LANGUAGE = 'pt' as const;
 
 @ValidatorConstraint({ name: 'validEquipmentSelection', async: false })
 class ValidEquipmentSelection implements ValidatorConstraintInterface {
@@ -64,6 +67,10 @@ class MinimumBirthDateAge implements ValidatorConstraintInterface {
 }
 
 export class UserProfileDto {
+  @IsOptional()
+  @IsEnum(ContentLanguage)
+  contentLanguage?: ContentLanguage = DEFAULT_CONTENT_LANGUAGE;
+
   @IsEnum(ProfileGoal)
   goal: ProfileGoal;
 

@@ -8,6 +8,7 @@ import {
   clearFeedback,
   getProfile,
   getRecommendations,
+  refreshRecommendations,
   setFeedback,
   type RecommendationResponse,
 } from "../../../lib/profile-api";
@@ -17,15 +18,19 @@ const profileKey = ["profile"];
 const recommendationsKey = ["recommendations"];
 
 function formatDuration(seconds: number) {
+  const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor(seconds / 60);
   const remainingSeconds = seconds % 60;
-  return `${String(minutes).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`;
+  return hours > 0
+    ? `${hours}:${String(minutes % 60).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`
+    : `${String(minutes).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`;
 }
 
 function ProfileSummaryPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [feedbackError, setFeedbackError] = useState(false);
+  const [refreshError, setRefreshError] = useState(false);
   const profileQuery = useQuery({ queryKey: profileKey, queryFn: getProfile });
   const recommendationsQuery = useQuery({
     queryKey: recommendationsKey,
@@ -72,6 +77,15 @@ function ProfileSummaryPage() {
     },
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: recommendationsKey }),
+  });
+
+  const refreshMutation = useMutation({
+    mutationFn: refreshRecommendations,
+    onSuccess: async () => {
+      setRefreshError(false);
+      await queryClient.invalidateQueries({ queryKey: recommendationsKey });
+    },
+    onError: () => setRefreshError(true),
   });
 
   const profile = profileQuery.data;
@@ -193,9 +207,28 @@ function ProfileSummaryPage() {
                 Não foi possível carregar os vídeos.
               </p>
             ) : recommendations.length === 0 ? (
-              <p className="rounded-2xl border border-border bg-input p-5 text-muted-foreground">
-                Ainda não há vídeos compatíveis com seu perfil.
-              </p>
+              <div className="rounded-2xl border border-border bg-input p-5 text-muted-foreground">
+                <p>
+                  Ainda estamos buscando vídeos para o seu perfil. Tente
+                  atualizar em instantes.
+                </p>
+                <Button
+                  type="button"
+                  className="mt-4"
+                  disabled={refreshMutation.isPending}
+                  onClick={() => refreshMutation.mutate()}
+                >
+                  {refreshMutation.isPending
+                    ? "Atualizando..."
+                    : "Buscar vídeos"}
+                </Button>
+                {refreshError && (
+                  <p role="alert" className="mt-3 text-sm text-danger">
+                    Voc&ecirc; j&aacute; pediu uma atualiza&ccedil;&atilde;o
+                    recentemente. Tente novamente mais tarde.
+                  </p>
+                )}
+              </div>
             ) : (
               <div className="min-h-0 space-y-2 overflow-y-auto lg:flex-1">
                 {recommendations.map((video) => (
@@ -211,7 +244,7 @@ function ProfileSummaryPage() {
                       aria-label={`Assistir: ${video.title}`}
                     >
                       <img
-                        src={`https://img.youtube.com/vi/${video.youtubeId}/hqdefault.jpg`}
+                        src={video.thumbnailUrl ?? undefined}
                         onError={(event) => {
                           event.currentTarget.onerror = null;
                           event.currentTarget.style.display = "none";
@@ -231,7 +264,7 @@ function ProfileSummaryPage() {
                     <div className="min-w-0">
                       <h3 className="font-bold leading-snug">{video.title}</h3>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        {video.channel} · YouTube
+                        {video.channelTitle ?? video.channel} · YouTube
                       </p>
                     </div>
                     <div className="grid gap-1.5">

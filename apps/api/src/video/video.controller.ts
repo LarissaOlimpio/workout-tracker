@@ -6,22 +6,39 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  Post,
+  Query,
   Put,
   Req,
   UseGuards,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
+import { UserProfileService } from '../user/profile/user-profile.service.js';
 import { VideoFeedbackDto } from './dto/video-feedback.dto.js';
 import { VideoService } from './video.service.js';
 
 @Controller()
 export class VideoController {
-  constructor(private readonly videoService: VideoService) {}
+  constructor(
+    private readonly videoService: VideoService,
+    private readonly userProfileService: UserProfileService,
+  ) {}
 
   @UseGuards(JwtAuthGuard)
   @Get('users/me/recommendations')
-  getRecommendations(@Req() req: { user: { userId: string } }) {
-    return this.videoService.getRecommendations(req.user.userId);
+  async getRecommendations(@Req() req: { user: { userId: string } }) {
+    const profile = await this.userProfileService.findForUser(req.user.userId);
+    return this.videoService.getRecommendations(req.user.userId, profile.contentLanguage);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('users/me/recommendations/refresh')
+  async refresh(
+    @Req() req: { user: { userId: string } },
+    @Query('force') force?: string,
+  ) {
+    const profile = await this.userProfileService.findForUser(req.user.userId);
+    return this.videoService.refresh(req.user.userId, profile.contentLanguage, force === 'true');
   }
 
   @UseGuards(JwtAuthGuard)

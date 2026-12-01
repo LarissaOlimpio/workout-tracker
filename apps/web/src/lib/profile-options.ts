@@ -18,7 +18,9 @@ export const equipmentOptions = [
 ] as const;
 
 export const daysOptions = [1, 2, 3, 4, 5, 6, 7] as const;
+export const contentLanguageOptions = ["pt", "en"] as const;
 
 export type Goal = (typeof goalOptions)[number];
 export type Level = (typeof levelOptions)[number];
 export type Equipment = (typeof equipmentOptions)[number];
+export type ContentLanguage = (typeof contentLanguageOptions)[number];

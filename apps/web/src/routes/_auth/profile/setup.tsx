@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import {
   createFileRoute,
@@ -38,11 +38,15 @@ function maskDate(value: string) {
 function ProfileSetupPage() {
   const navigate = useNavigate();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [loadError, setLoadError] = useState(false);
   const [validationAttempted, setValidationAttempted] = useState(false);
   const mutation = useMutation({
     mutationFn: saveProfile,
-    onSuccess: () => navigate({ to: "/profile/summary" }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["recommendations"] });
+      navigate({ to: "/profile/summary" });
+    },
   });
   const {
     register,
@@ -65,6 +69,7 @@ function ProfileSetupPage() {
       level: undefined,
       days: undefined,
       equipment: [],
+      contentLanguage: "pt",
     },
   });
   useEffect(() => {
@@ -93,6 +98,7 @@ function ProfileSetupPage() {
         setValue("level", profile.level);
         setValue("days", profile.daysPerWeek);
         setValue("equipment", profile.equipment);
+        setValue("contentLanguage", profile.contentLanguage ?? "pt");
       })
       .catch((error: { status?: number }) => {
         if (!active) return;
@@ -310,6 +316,21 @@ function ProfileSetupPage() {
                 </p>
               )}
             </fieldset>
+
+            <div className="mt-4 space-y-1.5">
+              <Label htmlFor="contentLanguage">Idioma dos vídeos</Label>
+              <select
+                id="contentLanguage"
+                className="flex h-10 w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+                {...register("contentLanguage")}
+              >
+                {(["pt", "en"] as const).map((language) => (
+                  <option key={language} value={language}>
+                    {profileLabels.contentLanguage[language]}
+                  </option>
+                ))}
+              </select>
+            </div>
 
             <fieldset className="mt-4">
               <legend className="mb-2 font-medium">

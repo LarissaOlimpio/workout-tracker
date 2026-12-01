@@ -4,6 +4,7 @@ import {
   ProfileEquipment,
   ProfileGoal,
   ProfileLevel,
+  ContentLanguage,
 } from './types/user-profile.enums.js';
 
 @Entity('user_profiles')
@@ -28,6 +29,9 @@ export class UserProfile {
     enumName: 'user_profiles_level_enum',
   })
   level!: ProfileLevel;
+
+  @Column({ type: 'varchar', length: 2, default: 'pt' })
+  contentLanguage!: ContentLanguage;
 
   @Column({ type: 'integer' })
   daysPerWeek!: number;

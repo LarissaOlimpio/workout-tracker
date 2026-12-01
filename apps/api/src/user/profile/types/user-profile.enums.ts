@@ -24,3 +24,9 @@ export const ProfileEquipment = Object.freeze({
 });
 export type ProfileEquipment =
   (typeof ProfileEquipment)[keyof typeof ProfileEquipment];
+
+export const ContentLanguage = Object.freeze({
+  PT: 'pt',
+  EN: 'en',
+});
+export type ContentLanguage = (typeof ContentLanguage)[keyof typeof ContentLanguage];

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   equipmentOptions,
+  contentLanguageOptions,
   goalOptions,
   levelOptions,
 } from "./profile-options";
@@ -100,4 +101,5 @@ export const profileSetupSchema = z.object({
     .refine((items) => items.length === 1 || !items.includes("none"), {
       error: "Nenhum deve ser selecionado sozinho",
     }),
+  contentLanguage: z.enum(contentLanguageOptions),
 });

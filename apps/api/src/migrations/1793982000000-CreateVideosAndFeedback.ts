@@ -37,17 +37,6 @@ export class CreateVideosAndFeedback1793982000000
         CONSTRAINT "FK_video_feedback_video" FOREIGN KEY ("videoId") REFERENCES "videos"("id") ON DELETE CASCADE
       )`,
     );
-    await queryRunner.query(
-      `INSERT INTO "videos" ("youtubeId", "title", "channel", "durationSeconds", "goals", "levels", "equipment") VALUES
-      ('dQw4w9WgXcQ', 'Treino em casa para iniciantes com halteres – 30 minutos', 'Train Up', 1800, ARRAY['gain_muscle','maintain_health']::"public"."user_profiles_goal_enum"[], ARRAY['beginner']::"public"."user_profiles_level_enum"[], ARRAY['dumbbells']::"public"."user_profiles_equipment_enum"[]),
-      ('M7lc1UVf-VE', 'Treino com faixas elásticas para queimar gordura', 'Movimento em Casa', 1500, ARRAY['lose_weight']::"public"."user_profiles_goal_enum"[], ARRAY['beginner','intermediate']::"public"."user_profiles_level_enum"[], ARRAY['resistance_bands']::"public"."user_profiles_equipment_enum"[]),
-      ('ysz5S6PUM-U', 'Como começar a treinar 3x por semana sem academia', 'Train Up', 960, ARRAY['maintain_health','conditioning']::"public"."user_profiles_goal_enum"[], ARRAY['beginner']::"public"."user_profiles_level_enum"[], ARRAY[]::"public"."user_profiles_equipment_enum"[]),
-      ('ScMzIvxBSi4', 'Circuito de emagrecimento: halteres + faixa elástica', 'Movimento em Casa', 2100, ARRAY['lose_weight']::"public"."user_profiles_goal_enum"[], ARRAY['intermediate']::"public"."user_profiles_level_enum"[], ARRAY['dumbbells','resistance_bands']::"public"."user_profiles_equipment_enum"[]),
-      ('jNQXAC9IVRw', 'Postura e técnica correta dos exercícios para iniciantes', 'Treino Seguro', 840, ARRAY['gain_muscle','maintain_health']::"public"."user_profiles_goal_enum"[], ARRAY['beginner','intermediate']::"public"."user_profiles_level_enum"[], ARRAY[]::"public"."user_profiles_equipment_enum"[]),
-      ('aqz-KE-bpKQ', 'Condicionamento com kettlebell: treino completo', 'Train Up', 1920, ARRAY['conditioning']::"public"."user_profiles_goal_enum"[], ARRAY['intermediate','advanced']::"public"."user_profiles_level_enum"[], ARRAY['kettlebell']::"public"."user_profiles_equipment_enum"[]),
-      ('eYq7WapuDLU', 'Treino avançado de força com barra fixa e halteres', 'Força em Casa', 2400, ARRAY['gain_muscle']::"public"."user_profiles_goal_enum"[], ARRAY['advanced']::"public"."user_profiles_level_enum"[], ARRAY['pull_up_bar','dumbbells']::"public"."user_profiles_equipment_enum"[]),
-      ('L_jWHffIx5E', 'Caminhada intervalada na esteira para cuidar da saúde', 'Movimento em Casa', 1800, ARRAY['maintain_health','lose_weight']::"public"."user_profiles_goal_enum"[], ARRAY['beginner','intermediate']::"public"."user_profiles_level_enum"[], ARRAY['treadmill']::"public"."user_profiles_equipment_enum"[])`,
-    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {

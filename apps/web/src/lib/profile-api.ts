@@ -1,5 +1,6 @@
 import type {
   Equipment,
+  ContentLanguage,
   Goal,
   Level,
 } from "./profile-options";
@@ -17,6 +18,7 @@ export interface ProfileFormValues {
   level: Level;
   days: number;
   equipment: Equipment[];
+  contentLanguage: ContentLanguage;
 }
 
 export interface UserProfile {
@@ -24,6 +26,7 @@ export interface UserProfile {
   level: Level;
   daysPerWeek: number;
   equipment: Equipment[];
+  contentLanguage: ContentLanguage;
   weightKg: number;
   targetWeightKg: number | null;
   heightCm: number;
@@ -38,7 +41,9 @@ export interface RecommendedVideo {
   youtubeId: string;
   title: string;
   channel: string;
+  channelTitle: string | null;
   durationSeconds: number;
+  thumbnailUrl: string | null;
   myFeedback: "like" | "dislike" | null;
 }
 
@@ -50,6 +55,9 @@ export const getProfile = () => api<UserProfile>("/users/me/profile");
 
 export const getRecommendations = () =>
   api<RecommendationResponse>("/users/me/recommendations");
+
+export const refreshRecommendations = () =>
+  api<{ accepted: true }>("/users/me/recommendations/refresh", { method: "POST" });
 
 export const setFeedback = (videoId: string, rating: "like" | "dislike") =>
   api<{ rating: "like" | "dislike" }>(`/videos/${videoId}/feedback`, {
@@ -69,6 +77,7 @@ export async function saveProfile(values: ProfileFormValues): Promise<void> {
       level: values.level,
       daysPerWeek: values.days,
       equipment: values.equipment,
+      contentLanguage: values.contentLanguage,
       weightKg: Number(values.weightKg.replace(",", ".")),
       targetWeightKg: values.targetWeightKg.trim() === ""
         ? null

@@ -1,4 +1,4 @@
-import type { Equipment, Goal, Level } from "./profile-options";
+import type { ContentLanguage, Equipment, Goal, Level } from "./profile-options";
 
 export const profileLabels = {
   goal: {
@@ -26,4 +26,8 @@ export const profileLabels = {
     bench: "Banco",
     treadmill: "Esteira",
   } satisfies Record<Equipment, string>,
+  contentLanguage: {
+    pt: "Português",
+    en: "English",
+  } satisfies Record<ContentLanguage, string>,
 } as const;

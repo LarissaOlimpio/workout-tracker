@@ -6,12 +6,14 @@ import {
   ProfileEquipment,
   ProfileGoal,
   ProfileLevel,
+  ContentLanguage,
 } from '../user/profile/types/user-profile.enums.js';
 import { VideoFeedbackDto } from './dto/video-feedback.dto.js';
 import { VideoFeedback } from './video-feedback.entity.js';
 import { Video } from './video.entity.js';
 import { VideoRating } from './types/video-rating.enum.js';
-import { VideoService } from './video.service.js';
+import { buildQueryCacheKey, VideoService } from './video.service.js';
+import { YoutubeService } from './youtube/youtube.service.js';
 
 describe('VideoService', () => {
   let service: VideoService;
@@ -37,6 +39,10 @@ describe('VideoService', () => {
       title: `Video ${id}`,
       channel: 'Train Up',
       durationSeconds: 1800,
+      source: 'youtube',
+      channelTitle: 'Train Up',
+      thumbnailUrl: null,
+      language: ContentLanguage.PT,
       goals: [ProfileGoal.LoseWeight],
       levels: [ProfileLevel.Beginner],
       equipment: [],
@@ -48,6 +54,11 @@ describe('VideoService', () => {
     daysPerWeek: 3,
     equipment: [ProfileEquipment.Dumbbells],
   };
+
+  it('keeps the same query combination separate by language in cache keys', () => {
+    expect(buildQueryCacheKey('lose_weight', 'beginner', 'dumbbells', ContentLanguage.PT))
+      .not.toBe(buildQueryCacheKey('lose_weight', 'beginner', 'dumbbells', ContentLanguage.EN));
+  });
 
   beforeEach(async () => {
     videoRepo = { find: vi.fn(), findOne: vi.fn() };
@@ -65,6 +76,7 @@ describe('VideoService', () => {
         { provide: getRepositoryToken(Video), useValue: videoRepo },
         { provide: getRepositoryToken(VideoFeedback), useValue: feedbackRepo },
         { provide: UserProfileService, useValue: profileService },
+        { provide: YoutubeService, useValue: { search: vi.fn(), details: vi.fn() } },
       ],
     }).compile();
     service = moduleRef.get(VideoService);
@@ -101,7 +113,7 @@ describe('VideoService', () => {
       { videoId: 'disliked', rating: VideoRating.Dislike },
     ]);
 
-    const result = await service.getRecommendations(userId);
+    const result = await service.getRecommendations(userId, ContentLanguage.PT);
 
     expect(result.videos.map((video) => video.id)).toEqual([
       'liked',
@@ -124,9 +136,34 @@ describe('VideoService', () => {
     ));
     feedbackRepo.find.mockResolvedValue([]);
 
-    const result = await service.getRecommendations(userId);
+    const result = await service.getRecommendations(userId, ContentLanguage.PT);
 
     expect(result.videos).toHaveLength(8);
+  });
+
+  it('returns no recommendations when no YouTube videos match', async () => {
+    profileService.findForUser.mockResolvedValue(profile);
+    videoRepo.find.mockResolvedValue([]);
+    feedbackRepo.find.mockResolvedValue([]);
+
+    await expect(service.getRecommendations(userId, ContentLanguage.PT)).resolves.toEqual({ videos: [] });
+  });
+
+  it('excludes videos in other content languages', async () => {
+    profileService.findForUser.mockResolvedValue(profile);
+    videoRepo.find.mockResolvedValue([
+      makeVideo('pt'),
+      makeVideo('en', { language: ContentLanguage.EN }),
+      makeVideo('unknown', { language: null }),
+    ]);
+    feedbackRepo.find.mockResolvedValue([]);
+
+    const result = await service.getRecommendations(userId, ContentLanguage.PT);
+
+    expect(videoRepo.find).toHaveBeenCalledWith({
+      where: { source: 'youtube', language: ContentLanguage.PT },
+    });
+    expect(result.videos.map((video) => video.id)).toEqual(['pt']);
   });
 
   it('persists feedback for an existing video and updates an existing row', async () => {

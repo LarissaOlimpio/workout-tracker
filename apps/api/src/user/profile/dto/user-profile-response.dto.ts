@@ -2,11 +2,13 @@ import {
   ProfileEquipment,
   ProfileGoal,
   ProfileLevel,
+  ContentLanguage,
 } from '../types/user-profile.enums.js';
 
 export class UserProfileResponseDto {
   goal: ProfileGoal;
   level: ProfileLevel;
+  contentLanguage: ContentLanguage;
   daysPerWeek: number;
   equipment: ProfileEquipment[];
   weightKg: number;

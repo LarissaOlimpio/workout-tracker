@@ -7,6 +7,7 @@ import {
   ProfileEquipment,
   ProfileGoal,
   ProfileLevel,
+  ContentLanguage,
 } from '../user/profile/types/user-profile.enums.js';
 
 @Entity('videos')
@@ -23,8 +24,23 @@ export class Video {
   @Column({ type: 'varchar', length: 255 })
   channel!: string;
 
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  channelTitle!: string | null;
+
   @Column({ type: 'integer' })
   durationSeconds!: number;
+
+  @Column({ type: 'varchar', length: 512, nullable: true })
+  thumbnailUrl!: string | null;
+
+  @Column({ type: 'varchar', length: 20, default: 'youtube' })
+  source!: 'youtube';
+
+  @Column({ type: 'varchar', length: 2, nullable: true })
+  language!: ContentLanguage | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  fetchedAt!: Date | null;
 
   @Column({
     type: 'enum',

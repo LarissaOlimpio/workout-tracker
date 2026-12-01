@@ -72,6 +72,8 @@
 - No refactors outside the task. Preserve existing formatting; run a formatter only when intended (`pnpm --filter api run format`).
 - Before finishing, review the diff and run lint and build for the app you changed. Do not claim checks ran if they did not.
 - Final report: the list of changed files and one line with the lint/build result; mention only errors.
+- Videos live in a shared catalog keyed by `youtube_id`; YouTube search costs 100 of 10,000 daily quota units, so never add search calls without the query cache, and never log or expose `YOUTUBE_API_KEY`.
+- Never send body data (weight, height, measurements, birth date) to external AI services; send only goal, level, equipment and language.
 
 ## Open questions
 
