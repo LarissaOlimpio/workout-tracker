@@ -8,6 +8,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { VideoModule } from './video/video.module.js';
 import { MeasurementModule } from './measurement/measurement.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
+import { LlmModule } from './llm/llm.module.js';
 
 @Module({
   imports: [
@@ -35,6 +36,7 @@ import { DashboardModule } from './dashboard/dashboard.module.js';
     VideoModule,
     MeasurementModule,
     DashboardModule,
+    LlmModule,
   ],
   controllers: [AppController],
   providers: [AppService],

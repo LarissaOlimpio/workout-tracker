@@ -21,6 +21,9 @@ export class Video {
   @Column({ type: 'varchar', length: 255 })
   title!: string;
 
+  @Column({ type: 'text', nullable: true })
+  description!: string | null;
+
   @Column({ type: 'varchar', length: 255 })
   channel!: string;
 
@@ -38,6 +41,21 @@ export class Video {
 
   @Column({ type: 'varchar', length: 2, nullable: true })
   language!: ContentLanguage | null;
+
+  @Column({ type: 'boolean', nullable: true })
+  isWorkout!: boolean | null;
+
+  @Column({ type: 'text', array: true, nullable: true })
+  aiEquipment!: string[] | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  aiLevel!: string | null;
+
+  @Column({ type: 'text', array: true, nullable: true })
+  aiFocus!: string[] | null;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  aiClassifiedAt!: Date | null;
 
   @Column({ type: 'timestamp', nullable: true })
   fetchedAt!: Date | null;

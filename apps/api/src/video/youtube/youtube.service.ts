@@ -6,6 +6,7 @@ import { ContentLanguage, ProfileEquipment, ProfileGoal, ProfileLevel } from '..
 export type YouTubeVideo = {
   youtubeId: string;
   title: string;
+  description: string;
   channelTitle: string;
   durationSeconds: number;
   thumbnailUrl: string | null;
@@ -86,7 +87,7 @@ export class YoutubeService {
       return { ids: [], requestSent: false };
     }
     try {
-      this.logger.log(`YouTube search request sent for query: ${query}`);
+      this.logger.log('YouTube search request sent');
       const response = await this.client.get('/search', { params: {
         key: this.apiKey, q: query, part: 'snippet', type: 'video',
         videoEmbeddable: true, ...SEARCH_LOCALE[language],
@@ -122,6 +123,7 @@ export class YoutubeService {
         return [{
           youtubeId: item.id,
           title: snippet.title ?? '',
+          description: (snippet.description ?? '').slice(0, 500),
           channelTitle: snippet.channelTitle ?? '',
           durationSeconds: parseIsoDuration(item.contentDetails?.duration ?? ''),
           thumbnailUrl: snippet.thumbnails?.high?.url ?? snippet.thumbnails?.medium?.url ?? snippet.thumbnails?.default?.url ?? null,

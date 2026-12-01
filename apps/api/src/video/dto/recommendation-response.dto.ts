@@ -10,5 +10,6 @@ export class RecommendationResponseDto {
     durationSeconds: number;
     thumbnailUrl: string | null;
     myFeedback: VideoRating | null;
+    reason: string | null;
   }[];
 }

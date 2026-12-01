@@ -32,6 +32,12 @@ export class VideoController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Get('users/me/recommendations/status')
+  getRecommendationStatus(@Req() req: { user: { userId: string } }) {
+    return { status: this.videoService.getStatus(req.user.userId) };
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Post('users/me/recommendations/refresh')
   async refresh(
     @Req() req: { user: { userId: string } },

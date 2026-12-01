@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Check, Play } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Button } from "../../../components/ui/Button";
 import {
@@ -13,9 +13,11 @@ import {
   type RecommendationResponse,
 } from "../../../lib/profile-api";
 import { profileLabels } from "../../../lib/profile.labels";
+import { api } from "../../../lib/api";
 
 const profileKey = ["profile"];
 const recommendationsKey = ["recommendations"];
+const recommendationStatusKey = ["recommendation-status"];
 
 function formatDuration(seconds: number) {
   const hours = Math.floor(seconds / 3600);
@@ -29,6 +31,8 @@ function formatDuration(seconds: number) {
 function ProfileSummaryPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const statusPollingStarted = useRef(Date.now());
+  const previouslyRunning = useRef(false);
   const [feedbackError, setFeedbackError] = useState(false);
   const [refreshError, setRefreshError] = useState(false);
   const profileQuery = useQuery({ queryKey: profileKey, queryFn: getProfile });
@@ -36,6 +40,22 @@ function ProfileSummaryPage() {
     queryKey: recommendationsKey,
     queryFn: getRecommendations,
   });
+  const recommendationStatusQuery = useQuery({
+    queryKey: recommendationStatusKey,
+    queryFn: () => api<{ status: "running" | "idle" }>("/users/me/recommendations/status"),
+    refetchInterval: (query) => {
+      if (Date.now() - statusPollingStarted.current >= 60_000) return false;
+      return query.state.data?.status === "idle" ? false : 3_000;
+    },
+  });
+  useEffect(() => {
+    const status = recommendationStatusQuery.data?.status;
+    if (status === "running") previouslyRunning.current = true;
+    if (status === "idle" && previouslyRunning.current) {
+      previouslyRunning.current = false;
+      void queryClient.invalidateQueries({ queryKey: recommendationsKey });
+    }
+  }, [recommendationStatusQuery.data?.status, queryClient]);
 
   const feedbackMutation = useMutation({
     mutationFn: async ({
@@ -208,10 +228,10 @@ function ProfileSummaryPage() {
               </p>
             ) : recommendations.length === 0 ? (
               <div className="rounded-2xl border border-border bg-input p-5 text-muted-foreground">
-                <p>
+                {recommendationStatusQuery.data?.status === "running" ? <p>Buscando vídeos para o seu perfil...</p> : <p>
                   Ainda estamos buscando vídeos para o seu perfil. Tente
                   atualizar em instantes.
-                </p>
+                </p>}
                 <Button
                   type="button"
                   className="mt-4"
@@ -266,6 +286,16 @@ function ProfileSummaryPage() {
                       <p className="mt-1 text-sm text-muted-foreground">
                         {video.channelTitle ?? video.channel} · YouTube
                       </p>
+                      {video.reason && (
+                        <div className="mt-1">
+                          <span className="text-xs text-muted-foreground">
+                            Sugerido por IA
+                          </span>
+                          <p className="line-clamp-2 text-sm text-muted-foreground">
+                            {video.reason}
+                          </p>
+                        </div>
+                      )}
                     </div>
                     <div className="grid gap-1.5">
                       <FeedbackButton

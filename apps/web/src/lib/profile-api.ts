@@ -45,6 +45,7 @@ export interface RecommendedVideo {
   durationSeconds: number;
   thumbnailUrl: string | null;
   myFeedback: "like" | "dislike" | null;
+  reason?: string | null;
 }
 
 export interface RecommendationResponse {
